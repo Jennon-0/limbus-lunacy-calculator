@@ -1,3 +1,4 @@
+
 import {
   ENKEPHALIN_MODULES_PER_MIRROR_RUN,
   FREE_PASS_YELLOW_BOXES_PER_LEVEL,
@@ -36,6 +37,7 @@ import {
   newTwoStarShardsFor,
   oneStarGoldPerTenPull,
   oneStarShardsPerTenPull,
+  pityGoldPerTenPull,
   threeStarDuplicateRate,
   threeStarDuplicateShardsPerPull,
   threeStarGoldPerPull,
@@ -70,6 +72,7 @@ const PARAMS = {
   paidBoxes: ['付费轨每级黄箱数', () => PAID_PASS_YELLOW_BOXES_PER_LEVEL],
   threeTotal: ['可抽取三星人格上限', (c, s) => s.threeStarMax],
   twoTotal: ['可抽取二星人格上限', (c, s) => s.twoStarMax],
+  pityPulls: ['一井所需抽数', (c) => GACHA_POOLS[c.gachaPool].pityPulls],
   egoRate: ['EGO 出率', () => GACHA_RATE_EGO],
   threeRate: ['三星出率', () => GACHA_RATE_THREE_STAR],
   twoRate: ['二星出率', () => GACHA_RATE_TWO_STAR],
@@ -86,7 +89,6 @@ const PARAMS = {
   tenPull: ['十连抽数', () => TEN_PULL_SIZE],
   tenPullPrice: ['十连的狂气价格', () => LUNACY_COST_TEN_PULL],
 };
-
 // 中间结果：[名称, 取值(配置, 设置)]，取值直接调用计算代码
 const RESULTS = {
   dailyLunacy: ['每日购买体力的狂气', (c) => totalLunacyCostForStamina(c.dailyStaminaPurchaseLimit)],
@@ -111,6 +113,7 @@ const RESULTS = {
   newTwoShards: ['新二星折算碎片', (c, s) => newTwoStarShardsFor(c.newTwoStarMode, s)],
   twoGold: ['二星期望金数', (c, s) => twoStarGoldPerTenPull(c.ownedTwoStarCount, c.newTwoStarMode, s)],
   oneGold: ['一星期望金数', () => oneStarGoldPerTenPull()],
+  pityGold: ['井折算金数', (c) => pityGoldPerTenPull(GACHA_POOLS[c.gachaPool])],
   newEgoGold: ['新 EGO 金数', (c, s) => newEgoGold(s)],
   tenGold: ['十连期望金数', (c, s) => expectedGoldPerTenPull(c, s)],
   gachaCost: ['抽卡成本', (c, s) => calculateGachaLunacyCost(c, s)],
@@ -220,6 +223,12 @@ function buildSections(r, c, s) {
         value: RESULTS.newTwoShards[1](c, s),
       };
 
+  const pityLine = r.isLogic
+    ? step('pityGold', `${p('tenPull')} ÷ ${p('pityPulls')}（卡池没有井时为 0）`)
+    : GACHA_POOLS[c.gachaPool].pityPulls
+      ? step('pityGold', `${p('tenPull')} ÷ ${p('pityPulls')}`)
+      : { text: '井折算金数 = 0（当前卡池没有井）', expression: '0', value: 0 };
+
   const gacha = [
     step('threeDup', `${p('ownedThree')} ÷ ${p('threeTotal')}`),
     step('newThreeGold', `${p('newThreeShards')} ÷ ${p('shardsPerGold')}`),
@@ -234,7 +243,8 @@ function buildSections(r, c, s) {
     ),
     step('oneGold', `${p('oneRate')} × (${p('tenPull')} − 1) × ${p('shard1')} ÷ ${p('shardsPerGold')}`),
     step('newEgoGold', `${p('newEgoShards')} ÷ ${p('shardsPerGold')}`),
-    step('tenGold', `(${p('egoRate')} × ${f('newEgoGold')} + ${f('threeGold')}) × ${p('tenPull')} + ${f('twoGold')} + ${f('oneGold')}`),
+    pityLine,
+    step('tenGold', `(${p('egoRate')} × ${f('newEgoGold')} + ${f('threeGold')}) × ${p('tenPull')} + ${f('twoGold')} + ${f('oneGold')} + ${f('pityGold')}`),
     step('gachaCost', `${p('tenPullPrice')} ÷ ${f('tenGold')} ÷ ${p('shardRatio')}`),
   ];
 
@@ -256,7 +266,7 @@ function buildSections(r, c, s) {
     step('twoDupShards', `${f('twoPulls')} × ${f('twoDup')} × ${p('shard2')}`),
     step('oneShards', `${p('oneRate')} × (${p('tenPull')} − 1) × ${p('shard1')}`),
     step('dupShards', `${f('threeDupShards')} × ${p('tenPull')} + ${f('twoDupShards')} + ${f('oneShards')}`),
-    step('exchanges', `${f('dupShards')} × ${p('shardRatio')} ÷ ${p('shardsPerGold')}`),
+    step('exchanges', `(${f('dupShards')} ÷ ${p('shardsPerGold')} + ${f('pityGold')}) × ${p('shardRatio')}`),
     step('exchangeCost', `${p('tenPullPrice')} ÷ ${f('exchanges')}`),
   ];
 
