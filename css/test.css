@@ -1,0 +1,31 @@
+#test-summary {
+  font-weight: 700;
+}
+
+#test-summary.fail,
+.test-case.fail > summary,
+.test-case tr.fail {
+  color: var(--danger);
+}
+
+.test-case > summary {
+  font-size: 1rem;
+}
+
+.test-note {
+  margin: 0.5rem 0;
+}
+
+.test-case table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.test-case th,
+.test-case td {
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
