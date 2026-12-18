@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>边狱巴士抽卡与刷牢狂气效率计算</title>
+  <script type="module" src="js/index.js"></script>
+  <script type="module" src="js/layout.js"></script>
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <header data-include="header.html"></header>
+
+  <main>
+    <h1>效率计算</h1>
+    <form id="config-form">
+      <fieldset>
+        <legend>玩家账户数据</legend>
+        <p>
+          <label for="manager-level">经理等级：</label>
+          <input
+            id="manager-level" name="managerLevel" type="number">
+        </p>
+        <p>
+          <label for="paid-pass">拥有付费通行证</label>
+          <input id="paid-pass" name="paidPass" type="checkbox">
+        </p>
+        <p>
+          <label for="daily-stamina-purchase-limit">每日购买体力次数：</label>
+          <input id="daily-stamina-purchase-limit" name="dailyStaminaPurchaseLimit" type="number">
+        </p>
+        <p>
+          <label for="owned-three-star-count">已拥有可抽取三星人格数：</label>
+          <input id="owned-three-star-count" name="ownedThreeStarCount" type="number">
+        </p>
+        <p>
+          <label for="gacha-pool">抽卡卡池：</label>
+          <select id="gacha-pool" name="gachaPool"></select>
+        </p>
+        <p>
+          <label for="owned-two-star-count">已拥有可抽取二星人格数：</label>
+          <input id="owned-two-star-count" name="ownedTwoStarCount" type="number">
+        </p>
+        <p>
+          <label for="new-two-star-mode">新二星处理方式：</label>
+          <select id="new-two-star-mode" name="newTwoStarMode"></select>
+        </p>
+      </fieldset>
+
+      <p>
+        <button type="submit">计算</button>
+        <button type="reset">恢复默认</button>
+      </p>
+    </form>
+
+    <section id="result-panel" aria-live="polite">
+      <h2>计算结果</h2>
+      <p>刷牢兑换一金的狂气成本：
+        <output id="mirror-lunacy-cost">请先计算</output>
+      </p>
+      <p>抽卡获得一泛金的狂气成本：
+        <output id="gacha-lunacy-cost">请先计算</output>
+      </p>
+      <p>刷牢与抽卡成本比值：
+        <output id="cost-ratio">请先计算</output>
+      </p>
+      <p>获得新二星人格数：
+        <output id="new-two-star-count">请先计算</output>
+      </p>
+      <p>每十连重复碎片（期望）：
+        <output id="duplicate-shards">请先计算</output>
+      </p>
+      <p>每十连期望定向兑换次数：
+        <output id="directed-exchanges">请先计算</output>
+      </p>
+      <p>抽卡期望定向兑换一金的狂气成本：
+        <output id="directed-exchange-cost">请先计算</output>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <details id="formula-logic">
+      <summary>算式逻辑</summary>
+      <div id="formula-logic-body"></div>
+    </details>
+    <details id="formula-actual">
+      <summary>代入实际参数</summary>
+      <div id="formula-actual-body">请先计算</div>
+    </details>
+    <p>非官方玩家自制工具，与游戏官方无关；结果为估算的期望值，仅供参考。<a href="wiki.html#disclaimer">完整免责声明</a></p>
+    <p data-version></p>
+  </footer>
+</body>
+</html>
