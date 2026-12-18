@@ -1,0 +1,306 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1d2330;
+  --panel: #f5f7fb;
+  --border: #d5d9e2;
+  --accent: #3b5bdb;
+  --on-accent: #ffffff;
+  --danger: #d9480f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161c;
+    --fg: #e8eaf0;
+    --panel: #1c2029;
+    --border: #2c313d;
+    --accent: #7c9bff;
+    --on-accent: #10131a;
+    --danger: #ff8a5c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font: 16px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+header,
+main,
+footer {
+  max-width: 32rem;
+  margin: 0 auto;
+}
+
+header h1 {
+  margin: 0.5rem 0;
+  font-size: 1.5rem;
+}
+
+main h1 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+nav a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+
+fieldset p,
+#result-panel p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+input[type="number"],
+select {
+  width: 6.5rem;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+select {
+  width: auto;
+  min-width: 6.5rem;
+}
+
+input:user-invalid {
+  border-color: var(--danger);
+}
+
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+form > p {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+button {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+button[type="submit"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+#result-panel {
+  margin-top: 1.5rem;
+  padding: 0.5rem 1rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+#result-panel h2 {
+  margin-top: 0.5rem;
+}
+
+output {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  margin-top: 1.5rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+details {
+  margin-top: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+summary {
+  padding: 0.75rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+details > div {
+  padding: 0 1rem 1rem;
+}
+
+footer h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+p.formula {
+  margin: 0.25rem 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border-radius: 0.4rem;
+}
+
+footer > p {
+  margin: 1.5rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  opacity: 0.6;
+}
+
+footer > p + p {
+  margin-top: 0.5rem;
+}
+
+footer a {
+  color: var(--accent);
+}
+
+.setting small {
+  display: block;
+  margin: -0.5rem 0 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+#settings-message {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+}
+
+.wiki h2 {
+  margin: 2rem 0 0.5rem;
+  padding-top: 0.75rem;
+  font-size: 1.2rem;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 0.5rem;
+}
+
+.wiki h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.wiki p,
+.wiki li,
+.wiki dd {
+  line-height: 1.8;
+}
+
+.wiki ul,
+.wiki ol {
+  padding-left: 1.25rem;
+}
+
+.wiki .toc {
+  padding: 0.75rem 0.75rem 0.75rem 2rem;
+  background: var(--panel);
+  border-radius: 0.5rem;
+}
+
+.wiki a {
+  color: var(--accent);
+}
+
+.wiki dt {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.wiki dd {
+  margin: 0.15rem 0 0;
+}
+
+.wiki table {
+  width: 100%;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  border-collapse: collapse;
+}
+
+.wiki th,
+.wiki td {
+  padding: 0.35rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.wiki .eq {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  border-radius: 0.4rem;
+}
+
+.wiki .box {
+  margin: 1rem 0;
+  padding: 0.6rem 0.8rem;
+  line-height: 1.8;
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.4rem;
+}
+
