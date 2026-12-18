@@ -29,6 +29,9 @@ function poolOf(poolId = DEFAULT_GACHA_POOL) {
   return pool;
 }
 
+// 每个十连折算到的井：每 pityPulls 抽可定向兑换一金，没有井的卡池为 0
+export const pityGoldPerTenPull = ({ pityPulls }) => (pityPulls ? TEN_PULL_SIZE / pityPulls : 0);
+
 // 每抽三星部分的期望金数：新人格按 newGold 计，重复人格按碎片折算
 export function threeStarGoldPerPull(pool, duplicateRate, newGold) {
   let gold = 0;
@@ -98,7 +101,7 @@ export function oneStarGoldPerTenPull() {
   return oneStarShardsPerTenPull() / SHARDS_PER_GOLD;
 }
 
-// 十连的期望金数：新 EGO、新三星人格按设置折合，其余人格按碎片折算
+// 十连的期望金数：新 EGO、新三星人格按设置折合，其余人格按碎片折算，井按定向金计一金
 export function expectedGoldPerTenPull(
   {
     ownedThreeStarCount,
@@ -108,8 +111,9 @@ export function expectedGoldPerTenPull(
   },
   settings
 ) {
+  const pool = poolOf(gachaPool);
   const threeStarGold = threeStarGoldPerPull(
-    poolOf(gachaPool),
+    pool,
     threeStarDuplicateRate(ownedThreeStarCount, settings),
     newThreeStarGold(settings)
   );
@@ -117,7 +121,8 @@ export function expectedGoldPerTenPull(
   return (
     egoAndThreeStar +
     twoStarGoldPerTenPull(ownedTwoStarCount, newTwoStarMode, settings) +
-    oneStarGoldPerTenPull()
+    oneStarGoldPerTenPull() +
+    pityGoldPerTenPull(pool)
   );
 }
 
@@ -146,15 +151,16 @@ export function duplicateShardsPerTenPull(
   );
 }
 
-// 每十连的重复碎片可以定向兑换几次（每次 SHARDS_PER_GOLD 碎片），碎片比例同样生效
+// 每十连的定向兑换次数：重复碎片每 SHARDS_PER_GOLD 个兑换一次，加上井；抽卡侧比例同样生效
 export function directedExchangesPerTenPull(configuration, settings) {
+  const pityGold = pityGoldPerTenPull(poolOf(configuration.gachaPool));
   return (
-    (duplicateShardsPerTenPull(configuration, settings) * settings.gachaShardRatio) /
-    SHARDS_PER_GOLD
+    (duplicateShardsPerTenPull(configuration, settings) / SHARDS_PER_GOLD + pityGold) *
+    settings.gachaShardRatio
   );
 }
 
-// 只靠抽卡的重复碎片定向兑换一次所需的狂气
+// 只靠抽卡的重复碎片和井定向兑换一次所需的狂气
 export function calculateDirectedExchangeLunacyCost(configuration, settings) {
   return LUNACY_COST_TEN_PULL / directedExchangesPerTenPull(configuration, settings);
 }
