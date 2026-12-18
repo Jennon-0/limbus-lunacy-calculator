@@ -81,6 +81,14 @@ const GLOBAL_CHECKS = [
     Object.values(GACHA_POOLS).map(({ label, threeStarSlices }) =>
       numberCheck(`${label}三星份额之和`, 1, threeStarSlices.reduce((sum, { share }) => sum + share, 0))
     ),
+  () =>
+    Object.values(GACHA_POOLS).map(({ label, pityPulls }) =>
+      flagCheck(
+        `${label}的井抽数合法`,
+        pityPulls === undefined || (Number.isInteger(pityPulls) && pityPulls > 0),
+        `当前为 ${pityPulls}`
+      )
+    ),
   () => {
     const errors = validateSettings(getDefaultSettings());
     return [flagCheck('默认设置通过设置校验', errors.length === 0, errors.map(({ message }) => message).join('；'))];
