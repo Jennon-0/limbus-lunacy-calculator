@@ -1,1 +1,1 @@
-半成品，AI生成，细节还未打磨完错误很多，但总体上不考虑小问题的话能用
+半成品，AI生成，细节还未打磨完错误很多，但总体上不考虑小问题的话能用，网页地址：https://jennon-0.github.io/limbus-lunacy-calculator/
