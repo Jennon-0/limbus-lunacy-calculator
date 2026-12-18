@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>边狱巴士狂气效率计算 - 测试页</title>
+  <script type="module" src="js/testPage.js"></script>
+  <script type="module" src="js/layout.js"></script>
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/test.css">
+</head>
+<body>
+  <header data-include="header.html"></header>
+
+  <main>
+    <h1>自动化测试</h1>
+    <p>用固定的例子核对计算结果。改动代码后打开本页，有红色的项目就说明结果变了。测试只使用默认设置，不读取修改页保存的数据。</p>
+    <p><button type="button" id="rerun">重新运行</button></p>
+    <p id="test-summary" role="status"></p>
+    <section id="test-results"></section>
+  </main>
+
+  <footer>
+    <p data-version></p>
+  </footer>
+</body>
+</html>
