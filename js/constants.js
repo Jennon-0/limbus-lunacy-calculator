@@ -14,6 +14,7 @@ export const GACHA_RATE_ONE_STAR = 0.83;
 export const GACHA_RATE_TWO_STAR_TENTH_PULL = 0.958; // 第 10 抽保底位
 
 // 三星出率按 share 拆分；duplicable 为 false 的部分假定不会出已拥有的人格
+// pityPulls 为一井所需抽数（该池内投入这么多抽可定向兑换一金，各池独立）；常驻池没有井，不写此项
 // 新增卡池只需在此加一项，表单选项会自动生成
 export const GACHA_POOLS = {
   normal: {
@@ -22,6 +23,7 @@ export const GACHA_POOLS = {
   },
   personaUp: {
     label: '人格UP池',
+    pityPulls: 200,
     threeStarSlices: [
       { share: 0.5, duplicable: false }, // UP 人格，假定尚未拥有
       { share: 0.5, duplicable: true },
