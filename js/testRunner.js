@@ -1,4 +1,5 @@
 import { calculate } from './calculate/index.js';
+import { mirrorCostTable } from './calculate/mirror.js';
 import { validateConfiguration } from './configuration.js';
 import {
   GACHA_POOLS,
@@ -15,7 +16,8 @@ import { TEST_CASES } from './testCases.js';
 const TOLERANCE = 1e-9;
 
 const OUTPUT_LABELS = {
-  mirror: '刷牢成本',
+  mirror: '刷牢平均成本',
+  mirrorMarginal: '刷牢边际成本',
   gacha: '抽卡成本',
   ratio: '成本比值',
   newTwoStars: '新二星数',
@@ -47,6 +49,13 @@ const CASE_CHECKS = [
   ({ configuration, settings, expected }) => {
     const result = calculate(configuration, settings);
     return Object.entries(OUTPUT_LABELS).map(([key, label]) => numberCheck(label, expected[key], result[key]));
+  },
+  ({ configuration, expected }) => {
+    const row = mirrorCostTable(configuration)[configuration.dailyStaminaPurchaseLimit - 1];
+    return [
+      numberCheck('成本表中的平均成本', expected.mirror, row?.average),
+      numberCheck('成本表中的边际成本', expected.mirrorMarginal, row?.marginal),
+    ];
   },
   ({ configuration, settings }) => {
     const errors = [...validateSettings(settings), ...validateConfiguration(configuration, settings)];
@@ -132,3 +141,4 @@ export function summarize(sections) {
     checkFailed: checks.filter(({ pass }) => !pass).length,
   };
 }
+
