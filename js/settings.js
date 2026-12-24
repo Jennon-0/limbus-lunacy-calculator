@@ -8,9 +8,9 @@ export const SETTINGS_SCHEMA = [
   { key: 'newAnnouncerShards', label: '新播报员折算碎片数', defaultValue: 400, integer: true, min: 0, note: '暂未参与计算' },
   { key: 'spindleShards', label: '纺锤折算碎片数', defaultValue: 1, integer: false, min: 0, note: '有付费通行证时，实际计算使用填写数据的三倍；暂未参与计算' },
   { key: 'gachaShardRatio', label: '抽卡收益折算倍率', defaultValue: 1, integer: false, min: 0, minExclusive: true, note: '只影响抽卡侧：抽卡收益 × 该倍率，越小抽卡成本越高' },
-  { key: 'twoStarMax', label: '可抽取二星人格上限', defaultValue: 40, integer: true, min: 1 },
+  { key: 'twoStarMax', label: '可抽取二星人格上限', defaultValue: 41, integer: true, min: 1 },
   { key: 'threeStarMax', label: '可抽取三星人格上限', defaultValue: 90, integer: true, min: 1 },
-  { key: 'walpurgisCount', label: '瓦夜人格数', defaultValue: 15, integer: true, min: 0, note: '暂未参与计算' },
+  { key: 'walpurgisCount', label: '瓦夜人格数', defaultValue: 17, integer: true, min: 0, note: '暂未参与计算' },
 ];
 
 export function getDefaultSettings() {
