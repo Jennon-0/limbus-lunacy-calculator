@@ -1,0 +1,25 @@
+name: 游戏数据,Wiki过时或有误
+description: 出率、数量、价格等需要更新
+labels: [data]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: 哪一项
+      placeholder: 可抽取三星人格数上限
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: 现在的值和正确的值
+      placeholder: 现在 90，应为 91
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 来源和查看日期
+      description: 链接或游戏内截图
+    validations:
+      required: true
