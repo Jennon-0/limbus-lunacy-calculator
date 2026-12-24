@@ -1,4 +1,4 @@
-import { calculateMirrorLunacyCost } from './mirror.js';
+import { calculateMirrorLunacyCost, calculateMirrorMarginalCost } from './mirror.js';
 import {
   calculateDirectedExchangeLunacyCost,
   calculateGachaLunacyCost,
@@ -12,6 +12,7 @@ export function calculate(configuration, settings) {
   const gacha = calculateGachaLunacyCost(configuration, settings);
   return {
     mirror,
+    mirrorMarginal: calculateMirrorMarginalCost(configuration),
     gacha,
     ratio: mirror / gacha,
     newTwoStars: expectedNewTwoStarPerTenPull(configuration.ownedTwoStarCount, settings),
