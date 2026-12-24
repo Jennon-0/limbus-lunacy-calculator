@@ -5,13 +5,15 @@ import {
 } from './configuration.js';
 import { calculate } from './calculate/index.js';
 import { buildActualFormulas, buildLogicFormulas } from './formulas.js';
-import { NEW_TWO_STAR_MODES } from './constants.js';
+import { mirrorCostTable } from './calculate/mirror.js';
+import { GACHA_POOLS, NEW_TWO_STAR_MODES } from './constants.js';
 import { loadSettings } from './settings.js';
 
 const settings = loadSettings();
 const form = document.getElementById('config-form');
 const outputs = {
   mirror: document.getElementById('mirror-lunacy-cost'),
+  mirrorMarginal: document.getElementById('mirror-marginal-cost'),
   gacha: document.getElementById('gacha-lunacy-cost'),
   ratio: document.getElementById('cost-ratio'),
   newTwoStars: document.getElementById('new-two-star-count'),
@@ -26,12 +28,21 @@ const formulaPanels = {
   actual: document.getElementById('formula-actual-body'),
 };
 const formulaPlaceholder = formulaPanels.actual.textContent;
+const costTable = document.getElementById('mirror-cost-table');
+const costTablePlaceholder = costTable.textContent;
+const reachPityRow = form.elements.reachPity.parentElement;
+const gachaPoolSelect = form.elements.gachaPool;
 const newTwoStarRow = outputs.newTwoStars.parentElement;
 const newTwoStarModeSelect = form.elements.newTwoStarMode;
 
 // 新二星折算为碎片时，新二星数不单独展示
 function updateNewTwoStarRow() {
   newTwoStarRow.hidden = NEW_TWO_STAR_MODES[newTwoStarModeSelect.value].convertToShards;
+}
+
+// 没有井的卡池不需要询问是否抽满
+function updateReachPityRow() {
+  reachPityRow.hidden = !GACHA_POOLS[gachaPoolSelect.value].pityPulls;
 }
 
 const format = (value, digits = 2) =>
@@ -41,6 +52,28 @@ function renderResult(result) {
   for (const key of Object.keys(outputs)) {
     outputs[key].value = format(result[key], DIGITS[key]);
   }
+}
+
+function renderCostTable(configuration) {
+  const table = document.createElement('table');
+  table.className = 'cost-table';
+  const addRow = (cellTag, values) => {
+    const row = table.insertRow();
+    row.append(
+      ...values.map((value) => {
+        const cell = document.createElement(cellTag);
+        cell.textContent = value;
+        return cell;
+      })
+    );
+    return row;
+  };
+  addRow('th', ['第几次', '本次狂气', '平均成本', '边际成本']);
+  for (const { purchases, lunacy, average, marginal } of mirrorCostTable(configuration)) {
+    const row = addRow('td', [purchases, lunacy, format(average), format(marginal)]);
+    if (purchases === configuration.dailyStaminaPurchaseLimit) row.className = 'current';
+  }
+  costTable.replaceChildren(table);
 }
 
 function renderFormulas(container, sections) {
@@ -63,6 +96,7 @@ function resetResult() {
     output.value = placeholder;
   }
   formulaPanels.actual.textContent = formulaPlaceholder;
+  costTable.textContent = costTablePlaceholder;
 }
 
 function clearCustomValidity() {
@@ -83,6 +117,7 @@ form.addEventListener('submit', (event) => {
     return;
   }
   renderResult(calculate(configuration, settings));
+  renderCostTable(configuration);
   renderFormulas(formulaPanels.actual, buildActualFormulas(configuration, settings));
 });
 
@@ -92,14 +127,19 @@ form.addEventListener('input', (event) => {
 
 form.addEventListener('change', (event) => {
   if (event.target === newTwoStarModeSelect) updateNewTwoStarRow();
+  if (event.target === gachaPoolSelect) updateReachPityRow();
 });
 
 form.addEventListener('reset', () => {
   clearCustomValidity();
   resetResult();
-  setTimeout(updateNewTwoStarRow);
+  setTimeout(() => {
+    updateNewTwoStarRow();
+    updateReachPityRow();
+  });
 });
 
 applyFormConfiguration(form, settings);
 updateNewTwoStarRow();
+updateReachPityRow();
 renderFormulas(formulaPanels.logic, buildLogicFormulas());
