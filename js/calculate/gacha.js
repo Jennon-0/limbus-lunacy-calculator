@@ -1,6 +1,7 @@
 import {
   DEFAULT_GACHA_POOL,
   DEFAULT_NEW_TWO_STAR_MODE,
+  DEFAULT_REACH_PITY,
   GACHA_POOLS,
   NEW_TWO_STAR_MODES,
   LUNACY_COST_TEN_PULL,
@@ -29,8 +30,9 @@ function poolOf(poolId = DEFAULT_GACHA_POOL) {
   return pool;
 }
 
-// 每个十连折算到的井：每 pityPulls 抽可定向兑换一金，没有井的卡池为 0
-export const pityGoldPerTenPull = ({ pityPulls }) => (pityPulls ? TEN_PULL_SIZE / pityPulls : 0);
+// 每个十连折算到的井：每 pityPulls 抽可定向兑换一金，卡池没有井或不抽满时为 0
+export const pityGoldPerTenPull = ({ pityPulls }, reachPity = DEFAULT_REACH_PITY) =>
+  pityPulls && reachPity ? TEN_PULL_SIZE / pityPulls : 0;
 
 // 每抽三星部分的期望金数：新人格按 newGold 计，重复人格按碎片折算
 export function threeStarGoldPerPull(pool, duplicateRate, newGold) {
@@ -106,6 +108,7 @@ export function expectedGoldPerTenPull(
   {
     ownedThreeStarCount,
     gachaPool,
+    reachPity,
     ownedTwoStarCount = 0,
     newTwoStarMode = DEFAULT_NEW_TWO_STAR_MODE,
   },
@@ -122,16 +125,15 @@ export function expectedGoldPerTenPull(
     egoAndThreeStar +
     twoStarGoldPerTenPull(ownedTwoStarCount, newTwoStarMode, settings) +
     oneStarGoldPerTenPull() +
-    pityGoldPerTenPull(pool)
+    pityGoldPerTenPull(pool, reachPity)
   );
 }
 
-// 抽卡侧碎片计算比例放在最后一步：比例越小，成本越高
+// 抽卡收益折算倍率乘在全部收益上：倍率越小，成本越高
 export function calculateGachaLunacyCost(configuration, settings) {
   return (
     LUNACY_COST_TEN_PULL /
-    expectedGoldPerTenPull(configuration, settings) /
-    settings.gachaShardRatio
+    (expectedGoldPerTenPull(configuration, settings) * settings.gachaShardRatio)
   );
 }
 
@@ -151,9 +153,12 @@ export function duplicateShardsPerTenPull(
   );
 }
 
-// 每十连的定向兑换次数：重复碎片每 SHARDS_PER_GOLD 个兑换一次，加上井；抽卡侧比例同样生效
+// 每十连的定向兑换次数：重复碎片每 SHARDS_PER_GOLD 个兑换一次，加上井；抽卡收益折算倍率同样生效
 export function directedExchangesPerTenPull(configuration, settings) {
-  const pityGold = pityGoldPerTenPull(poolOf(configuration.gachaPool));
+  const pityGold = pityGoldPerTenPull(
+    poolOf(configuration.gachaPool),
+    configuration.reachPity
+  );
   return (
     (duplicateShardsPerTenPull(configuration, settings) / SHARDS_PER_GOLD + pityGold) *
     settings.gachaShardRatio
