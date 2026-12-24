@@ -1,0 +1,25 @@
+name: 过程，结果或页面有问题
+description: 算出来的数不对，或页面显示异常
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      description: 页面底部显示的版本号
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: 你填了什么
+      description: 经理等级、通行证、购买次数、拥有数、卡池；改过修改页的话也请写上
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 看到了什么，你认为应该是什么
+    validations:
+      required: true
