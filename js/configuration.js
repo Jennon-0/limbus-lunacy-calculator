@@ -3,6 +3,7 @@ import {
   DAILY_STAMINA_PURCHASE_MIN,
   DEFAULT_GACHA_POOL,
   DEFAULT_NEW_TWO_STAR_MODE,
+  DEFAULT_REACH_PITY,
   GACHA_POOLS,
   MANAGER_LEVEL_MAX,
   NEW_TWO_STAR_MODES,
@@ -24,6 +25,7 @@ const INPUT_FIELDS = [
     defaultValue: DEFAULT_GACHA_POOL,
     options: toOptions(GACHA_POOLS),
   },
+  { key: 'reachPity', label: '本池抽满一井', type: 'checkbox', defaultValue: DEFAULT_REACH_PITY },
   { key: 'ownedTwoStarCount', label: '已拥有可抽取二星人格数', type: 'number', defaultValue: 0, min: 0, max: (settings) => settings.twoStarMax },
   {
     key: 'newTwoStarMode',
