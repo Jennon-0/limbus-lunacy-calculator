@@ -38,6 +38,10 @@
           <select id="gacha-pool" name="gachaPool"></select>
         </p>
         <p>
+          <label for="reach-pity">本池抽满一井</label>
+          <input id="reach-pity" name="reachPity" type="checkbox">
+        </p>
+        <p>
           <label for="owned-two-star-count">已拥有可抽取二星人格数：</label>
           <input id="owned-two-star-count" name="ownedTwoStarCount" type="number">
         </p>
@@ -55,8 +59,11 @@
 
     <section id="result-panel" aria-live="polite">
       <h2>计算结果</h2>
-      <p>刷牢兑换一金的狂气成本：
+      <p>刷牢兑换一金的平均狂气成本：
         <output id="mirror-lunacy-cost">请先计算</output>
+      </p>
+      <p>刷牢兑换一金的边际狂气成本（最后一次购买）：
+        <output id="mirror-marginal-cost">请先计算</output>
       </p>
       <p>抽卡获得一泛金的狂气成本：
         <output id="gacha-lunacy-cost">请先计算</output>
@@ -76,6 +83,10 @@
       <p>抽卡期望定向兑换一金的狂气成本：
         <output id="directed-exchange-cost">请先计算</output>
       </p>
+      <details>
+        <summary>1–10 次购买体力的刷牢成本</summary>
+        <div id="mirror-cost-table">请先计算</div>
+      </details>
     </section>
   </main>
 
@@ -93,3 +104,4 @@
   </footer>
 </body>
 </html>
+
