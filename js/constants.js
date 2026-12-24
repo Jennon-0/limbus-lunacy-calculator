@@ -31,6 +31,8 @@ export const GACHA_POOLS = {
   },
 };
 export const DEFAULT_GACHA_POOL = 'normal';
+// 是否在当前卡池抽满一井；不抽满则不计井
+export const DEFAULT_REACH_PITY = true;
 
 // 新抽到的二星人格（非重复）的处理方式：折算为碎片，或保留为人格不计入碎片
 export const NEW_TWO_STAR_MODES = {
@@ -64,5 +66,5 @@ export const ENKEPHALIN_MODULES_PER_MIRROR_RUN = 5;
 export const STAMINA_PER_ENKEPHALIN_MODULE = 20;
 export const FREE_PASS_YELLOW_BOXES_PER_LEVEL = 1;
 export const PAID_PASS_YELLOW_BOXES_PER_LEVEL = 2; // 与免费轨叠加
-export const YELLOW_BOXES_PER_GOLD = 200;
+export const SHARDS_PER_YELLOW_BOX = 2; // 每箱开 1–3 个碎片，概率相等，取期望
 export const PAID_PASS_SPINDLE_MULTIPLIER = 3; // 有付费通行证时纺锤折算按 3 倍
