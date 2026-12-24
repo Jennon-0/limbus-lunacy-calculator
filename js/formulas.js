@@ -15,6 +15,7 @@ import {
   PASS_EXP_PER_LEVEL,
   PASS_EXP_PER_MIRROR_RUN,
   SHARDS_PER_GOLD,
+  SHARDS_PER_YELLOW_BOX,
   SHARD_YIELD_ONE_STAR,
   SHARD_YIELD_THREE_STAR,
   SHARD_YIELD_TWO_STAR,
@@ -22,7 +23,6 @@ import {
   STAMINA_PER_ENKEPHALIN_MODULE,
   STAMINA_TIERS,
   TEN_PULL_SIZE,
-  YELLOW_BOXES_PER_GOLD,
 } from './constants.js';
 import { calculate } from './calculate/index.js';
 import {
@@ -48,9 +48,11 @@ import {
 } from './calculate/gacha.js';
 import {
   calculateMirrorLunacyCost,
+  calculateMirrorMarginalCost,
   mirrorRunsPerDay,
   mirrorRunsPerGold,
   passLevelsPerMirrorRun,
+  shardsPerMirrorRun,
   staminaCapByManagerLevel,
   totalLunacyCostForStamina,
 } from './calculate/mirror.js';
@@ -67,7 +69,7 @@ const PARAMS = {
   staminaPerModule: ['每个脑啡肽模块对应的体力', () => STAMINA_PER_ENKEPHALIN_MODULE],
   expPerRun: ['每次镜牢获得的通行证经验', () => PASS_EXP_PER_MIRROR_RUN],
   expPerLevel: ['通行证每级所需经验', () => PASS_EXP_PER_LEVEL],
-  boxesPerGold: ['一金所需黄箱数', () => YELLOW_BOXES_PER_GOLD],
+  shardsPerBox: ['每个黄箱折算碎片数', () => SHARDS_PER_YELLOW_BOX],
   freeBoxes: ['免费轨每级黄箱数', () => FREE_PASS_YELLOW_BOXES_PER_LEVEL],
   paidBoxes: ['付费轨每级黄箱数', () => PAID_PASS_YELLOW_BOXES_PER_LEVEL],
   threeTotal: ['可抽取三星人格上限', (c, s) => s.threeStarMax],
@@ -85,7 +87,7 @@ const PARAMS = {
   newEgoShards: ['新 EGO 折算碎片数', (c, s) => s.newEgoShards],
   newThreeShards: ['新三星人格折算碎片数', (c, s) => s.newThreeStarShards],
   newTwoSetting: ['新二星人格折算碎片数', (c, s) => s.newTwoStarShards],
-  shardRatio: ['抽卡侧碎片计算比例', (c, s) => s.gachaShardRatio],
+  shardRatio: ['抽卡收益折算倍率', (c, s) => s.gachaShardRatio],
   tenPull: ['十连抽数', () => TEN_PULL_SIZE],
   tenPullPrice: ['十连的狂气价格', () => LUNACY_COST_TEN_PULL],
 };
@@ -95,8 +97,10 @@ const RESULTS = {
   staminaCap: ['体力上限', (c) => staminaCapByManagerLevel(c.managerLevel)],
   runsPerDay: ['每日镜牢次数', (c) => mirrorRunsPerDay(c.managerLevel, c.dailyStaminaPurchaseLimit)],
   levelsPerRun: ['每次镜牢通行证等级', () => passLevelsPerMirrorRun()],
+  shardsPerRun: ['每次镜牢黄箱折算碎片', (c) => shardsPerMirrorRun(c.paidPass)],
   runsPerGold: ['每金所需镜牢次数', (c) => mirrorRunsPerGold(c.paidPass)],
-  mirrorCost: ['刷牢成本', (c) => calculateMirrorLunacyCost(c)],
+  mirrorCost: ['刷牢平均成本', (c) => calculateMirrorLunacyCost(c)],
+  mirrorMarginal: ['刷牢边际成本', (c) => calculateMirrorMarginalCost(c)],
   threeDup: ['三星重复率', (c, s) => threeStarDuplicateRate(c.ownedThreeStarCount, s)],
   newThreeGold: ['新三星人格金数', (c, s) => newThreeStarGold(s)],
   threeGold: [
@@ -113,7 +117,7 @@ const RESULTS = {
   newTwoShards: ['新二星折算碎片', (c, s) => newTwoStarShardsFor(c.newTwoStarMode, s)],
   twoGold: ['二星期望金数', (c, s) => twoStarGoldPerTenPull(c.ownedTwoStarCount, c.newTwoStarMode, s)],
   oneGold: ['一星期望金数', () => oneStarGoldPerTenPull()],
-  pityGold: ['井折算金数', (c) => pityGoldPerTenPull(GACHA_POOLS[c.gachaPool])],
+  pityGold: ['井折算金数', (c) => pityGoldPerTenPull(GACHA_POOLS[c.gachaPool], c.reachPity)],
   newEgoGold: ['新 EGO 金数', (c, s) => newEgoGold(s)],
   tenGold: ['十连期望金数', (c, s) => expectedGoldPerTenPull(c, s)],
   gachaCost: ['抽卡成本', (c, s) => calculateGachaLunacyCost(c, s)],
@@ -168,22 +172,24 @@ function buildSections(r, c, s) {
         }),
       ].join(' + ');
 
-  const runsPerGoldBase = `${p('boxesPerGold')} ÷ (${f('levelsPerRun')} × ${p('freeBoxes')})`;
-  const paidFactor = ` ÷ (${p('freeBoxes')} + ${p('paidBoxes')})`;
-  const runsPerGoldSteps = r.isLogic
+  const freeShards = `${f('levelsPerRun')} × ${p('freeBoxes')} × ${p('shardsPerBox')}`;
+  const paidShards = `${f('levelsPerRun')} × (${p('freeBoxes')} + ${p('paidBoxes')}) × ${p('shardsPerBox')}`;
+  const shardsPerRunSteps = r.isLogic
     ? [
-        step('runsPerGold', runsPerGoldBase, '每金所需镜牢次数（无付费通行证）'),
-        step('runsPerGold', runsPerGoldBase + paidFactor, '每金所需镜牢次数（有付费通行证）'),
+        step('shardsPerRun', freeShards, '每次镜牢黄箱折算碎片（无付费通行证）'),
+        step('shardsPerRun', paidShards, '每次镜牢黄箱折算碎片（有付费通行证）'),
       ]
-    : [step('runsPerGold', c.paidPass ? runsPerGoldBase + paidFactor : runsPerGoldBase)];
+    : [step('shardsPerRun', c.paidPass ? paidShards : freeShards)];
 
   const mirror = [
     step('dailyLunacy', `${p('stepCost')} × ${p('purchases')} × (${p('purchases')} + 1) ÷ 2`),
     step('staminaCap', staminaExpression),
     step('runsPerDay', `${f('staminaCap')} × ${p('purchases')} ÷ ${p('modulesPerRun')} ÷ ${p('staminaPerModule')}`),
     step('levelsPerRun', `${p('expPerRun')} ÷ ${p('expPerLevel')}`),
-    ...runsPerGoldSteps,
+    ...shardsPerRunSteps,
+    step('runsPerGold', `${p('shardsPerGold')} ÷ ${f('shardsPerRun')}`),
     step('mirrorCost', `${f('dailyLunacy')} ÷ ${f('runsPerDay')} × ${f('runsPerGold')}`),
+    step('mirrorMarginal', `${p('stepCost')} × ${p('purchases')} ÷ (${f('staminaCap')} ÷ ${p('modulesPerRun')} ÷ ${p('staminaPerModule')}) × ${f('runsPerGold')}`),
   ];
 
   const sliceTerm = (share, duplicable) => {
@@ -223,11 +229,13 @@ function buildSections(r, c, s) {
         value: RESULTS.newTwoShards[1](c, s),
       };
 
-  const pityLine = r.isLogic
-    ? step('pityGold', `${p('tenPull')} ÷ ${p('pityPulls')}（卡池没有井时为 0）`)
-    : GACHA_POOLS[c.gachaPool].pityPulls
-      ? step('pityGold', `${p('tenPull')} ÷ ${p('pityPulls')}`)
-      : { text: '井折算金数 = 0（当前卡池没有井）', expression: '0', value: 0 };
+  const noPity = (reason) => ({ text: `井折算金数 = 0（${reason}）`, expression: '0', value: 0 });
+  const pityExpression = () => `${p('tenPull')} ÷ ${p('pityPulls')}`; // 没有井的卡池不能取参数
+  let pityLine;
+  if (r.isLogic) pityLine = step('pityGold', `${pityExpression()}（卡池没有井或没有抽满一井时为 0）`);
+  else if (!GACHA_POOLS[c.gachaPool].pityPulls) pityLine = noPity('当前卡池没有井');
+  else if (c.reachPity === false) pityLine = noPity('没有抽满一井');
+  else pityLine = step('pityGold', pityExpression());
 
   const gacha = [
     step('threeDup', `${p('ownedThree')} ÷ ${p('threeTotal')}`),
@@ -245,7 +253,7 @@ function buildSections(r, c, s) {
     step('newEgoGold', `${p('newEgoShards')} ÷ ${p('shardsPerGold')}`),
     pityLine,
     step('tenGold', `(${p('egoRate')} × ${f('newEgoGold')} + ${f('threeGold')}) × ${p('tenPull')} + ${f('twoGold')} + ${f('oneGold')} + ${f('pityGold')}`),
-    step('gachaCost', `${p('tenPullPrice')} ÷ ${f('tenGold')} ÷ ${p('shardRatio')}`),
+    step('gachaCost', `${p('tenPullPrice')} ÷ (${f('tenGold')} × ${p('shardRatio')})`),
   ];
 
   const threeDupShardsLine = r.isLogic
